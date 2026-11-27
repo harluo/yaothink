@@ -19,6 +19,7 @@ import (
 	"github.com/goexl/id"
 	"github.com/goexl/log"
 	"github.com/harluo/di"
+	"github.com/harluo/yaothink/internal/client/internal/wallet"
 	"github.com/harluo/yaothink/internal/config"
 	"github.com/harluo/yaothink/internal/core"
 )
@@ -60,7 +61,7 @@ func (i walletTestID) Get() uint64 {
 }
 
 // 验证钱包计费的请求格式、结果和错误处理。
-func TestWalletToken(t *testing.T) {
+func TestWalletUsageToken(t *testing.T) {
 	const (
 		prefix     = "/custom/wallet/"
 		endpoint   = "/custom/wallet/token-call-logs"
@@ -129,10 +130,10 @@ func TestWalletToken(t *testing.T) {
 			t.Cleanup(server.Close)
 
 			settings := walletTestSettings(t, server.Listener.Addr().String(), prefix)
-			wallet := newWalletForTest(t, newWallet, settings, walletTestID{value: requestID, err: test.idError})
+			wallet := newWalletForTest(t, newWallet, wallet.NewUsage, settings, walletTestID{value: requestID, err: test.idError})
 			ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
 			defer cancel()
-			got, err := wallet.Token(ctx, account, module, model,
+			got, err := wallet.Usage.Token(ctx, account, module, model,
 				test.tokens[0], test.tokens[1], test.tokens[2], test.tokens[3])
 			wantError := test.wantError || test.idError != nil
 			switch {
@@ -161,7 +162,8 @@ func TestWalletToken(t *testing.T) {
 
 func newWalletForTest[C any](
 	t *testing.T,
-	constructor func(*config.Wallet, C, id.Generator, log.Logger) *Wallet,
+	constructor func(*wallet.Usage) *Wallet,
+	usageConstructor func(*config.Wallet, C, id.Generator, log.Logger) *wallet.Usage,
 	settings *config.Wallet,
 	generator id.Generator,
 ) *Wallet {
@@ -169,7 +171,8 @@ func newWalletForTest[C any](
 	var wallet *Wallet
 	// 从构造函数推断客户端类型，避免同时导入两个同名的包。
 	err := di.New().Instance().Get(func(client C) {
-		wallet = constructor(settings, client, generator, log.New().Error().Apply())
+		usage := usageConstructor(settings, client, generator, log.New().Error().Apply())
+		wallet = constructor(usage)
 	}).Build().Inject()
 	if err != nil {
 		t.Fatalf("无法注入钱包测试客户端：%v", err)

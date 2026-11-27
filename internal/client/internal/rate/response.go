@@ -1,6 +1,6 @@
-package internal
+package rate
 
 // 汇率查询响应。
-type RateRsp struct {
+type Response struct {
 	Value *float64 `json:"value"`
 }

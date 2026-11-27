@@ -12,7 +12,7 @@ import (
 	"github.com/goexl/exception"
 	"github.com/goexl/gox/field"
 	"github.com/goexl/http"
-	"github.com/harluo/yaothink/internal/client/internal"
+	"github.com/harluo/yaothink/internal/client/internal/rate"
 	"github.com/harluo/yaothink/internal/config"
 	"github.com/harluo/yaothink/internal/core"
 )
@@ -22,14 +22,14 @@ type Rate struct {
 	config *config.Rate
 	client *http.Client
 	mu     sync.RWMutex
-	cache  map[[2]core.Currency]internal.RateCacheEntry
+	cache  map[[2]core.Currency]rate.RateCacheEntry
 }
 
 func newRate(settings *config.Rate, client *http.Client) *Rate {
 	return &Rate{
 		config: settings,
 		client: client,
-		cache:  make(map[[2]core.Currency]internal.RateCacheEntry),
+		cache:  make(map[[2]core.Currency]rate.RateCacheEntry),
 	}
 }
 
@@ -57,7 +57,7 @@ func (r *Rate) cachedValue(key [2]core.Currency) (float64, bool) {
 
 func (r *Rate) cacheValue(key [2]core.Currency, value float64) {
 	r.mu.Lock()
-	r.cache[key] = internal.RateCacheEntry{Value: value, Expires: time.Now().Add(r.config.TTL)}
+	r.cache[key] = rate.RateCacheEntry{Value: value, Expires: time.Now().Add(r.config.TTL)}
 	r.mu.Unlock()
 }
 
@@ -70,7 +70,7 @@ func (r *Rate) fetch(ctx context.Context, from, to core.Currency) (value float64
 		Host:   net.JoinHostPort(r.config.Hostname, strconv.Itoa(r.config.Port)),
 		Path:   path.Join(r.config.Prefix, "parities/singles"),
 	}
-	result := new(internal.RateRsp)
+	result := new(rate.Response)
 	request := r.client.R().SetContext(requestCtx).ForceContentType("application/json").SetResult(result).
 		SetQueryParam("from", from.String()).SetQueryParam("to", to.String())
 	if rsp, requestErr := request.Get(endpoint.String()); requestErr != nil {

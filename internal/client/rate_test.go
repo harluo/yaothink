@@ -13,7 +13,7 @@ import (
 
 	"github.com/harluo/di"
 
-	"github.com/harluo/yaothink/internal/client/internal"
+	internalrate "github.com/harluo/yaothink/internal/client/internal/rate"
 	"github.com/harluo/yaothink/internal/core"
 )
 
@@ -91,7 +91,7 @@ func TestRateValue(t *testing.T) {
 	if remaining := time.Until(rate.cache[key].Expires); remaining <= 0 || remaining > time.Hour {
 		t.Fatalf("缓存时长错误：%s", remaining)
 	}
-	rate.cache[key] = internal.RateCacheEntry{Value: 1.234569, Expires: time.Now().Add(-time.Second)}
+	rate.cache[key] = internalrate.RateCacheEntry{Value: 1.234569, Expires: time.Now().Add(-time.Second)}
 	if value, valueErr := rate.Value(ctx, core.USD, core.CNY); valueErr != nil || value != 1.234571 {
 		t.Fatalf("过期后应重新查询：得到 %f, %v", value, valueErr)
 	}

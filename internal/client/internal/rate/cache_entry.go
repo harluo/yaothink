@@ -1,8 +1,6 @@
-package internal
+package rate
 
-import (
-	"time"
-)
+import "time"
 
 // 汇率缓存条目。
 type RateCacheEntry struct {
