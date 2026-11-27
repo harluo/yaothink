@@ -1,4 +1,4 @@
-package rpc
+package client
 
 import (
 	"fmt"
@@ -13,8 +13,8 @@ import (
 
 	"github.com/harluo/di"
 
+	"github.com/harluo/yaothink/internal/client/internal"
 	"github.com/harluo/yaothink/internal/core"
-	"github.com/harluo/yaothink/internal/rpc/internal"
 )
 
 func TestRateValue(t *testing.T) {

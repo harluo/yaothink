@@ -1,8 +1,8 @@
 package yaothink
 
 import (
-	"github.com/harluo/yaothink/internal/rpc"
+	"github.com/harluo/yaothink/internal/client"
 )
 
 // Wallet 钱包
-type Wallet = rpc.Wallet
+type Wallet = client.Wallet

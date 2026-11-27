@@ -1,0 +1,10 @@
+{
+    "yaothink": {
+        "wallet": {
+            // 钱包服务配置
+            "hostname": "wallet-server.service", // 主机名或 IP，不含协议和端口
+            "port": 80, // HTTP 端口
+            "prefix": "/api/private", // 接口路径前缀
+        },
+    },
+}

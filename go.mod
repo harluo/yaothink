@@ -9,10 +9,8 @@ require (
 	github.com/goexl/http v0.3.5
 	github.com/goexl/id v0.1.3
 	github.com/goexl/log v0.1.0
-	github.com/goexl/xiren v0.0.9
 	github.com/harluo/config v0.0.8
 	github.com/harluo/di v0.0.5
-	github.com/harluo/grpc v0.1.7
 	github.com/harluo/http v0.1.3
 )
 
@@ -35,6 +33,7 @@ require (
 	github.com/goexl/gfx v0.2.8 // indirect
 	github.com/goexl/mengpo v0.3.3 // indirect
 	github.com/goexl/structer v0.2.0 // indirect
+	github.com/goexl/xiren v0.0.9 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/harluo/boot v1.7.8 // indirect
 	github.com/leodido/go-urn v1.5.0 // indirect
@@ -56,7 +55,5 @@ require (
 	golang.org/x/net v0.60.0 // indirect
 	golang.org/x/sys v0.48.0 // indirect
 	golang.org/x/text v0.42.0 // indirect
-	google.golang.org/genproto/googleapis/rpc v0.0.0-20261005182115-fad411399dd8 // indirect
-	google.golang.org/grpc v1.84.0 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
 )

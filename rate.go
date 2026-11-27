@@ -1,6 +1,6 @@
 package yaothink
 
-import "github.com/harluo/yaothink/internal/rpc"
+import "github.com/harluo/yaothink/internal/client"
 
 // Rate 汇率客户端。
-type Rate = rpc.Rate
+type Rate = client.Rate

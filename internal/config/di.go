@@ -7,5 +7,6 @@ func init() {
 		newWrapper,
 		newYaothink,
 		newRate,
+		newWallet,
 	).Build().Apply()
 }

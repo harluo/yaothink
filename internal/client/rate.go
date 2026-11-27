@@ -1,4 +1,4 @@
-package rpc
+package client
 
 import (
 	"context"
@@ -12,9 +12,9 @@ import (
 	"github.com/goexl/exception"
 	"github.com/goexl/gox/field"
 	"github.com/goexl/http"
+	"github.com/harluo/yaothink/internal/client/internal"
 	"github.com/harluo/yaothink/internal/config"
 	"github.com/harluo/yaothink/internal/core"
-	"github.com/harluo/yaothink/internal/rpc/internal"
 )
 
 // 查询汇率服务并按币种对缓存成功结果，可并发使用。
@@ -70,7 +70,7 @@ func (r *Rate) fetch(ctx context.Context, from, to core.Currency) (value float64
 		Host:   net.JoinHostPort(r.config.Hostname, strconv.Itoa(r.config.Port)),
 		Path:   path.Join(r.config.Prefix, "parities/singles"),
 	}
-	result := new(internal.RateResponse)
+	result := new(internal.RateRsp)
 	request := r.client.R().SetContext(requestCtx).ForceContentType("application/json").SetResult(result).
 		SetQueryParam("from", from.String()).SetQueryParam("to", to.String())
 	if rsp, requestErr := request.Get(endpoint.String()); requestErr != nil {
