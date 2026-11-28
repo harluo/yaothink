@@ -22,14 +22,14 @@ type Rate struct {
 	config *config.Rate
 	client *http.Client
 	mu     sync.RWMutex
-	cache  map[[2]core.Currency]rate.RateCacheEntry
+	cache  map[[2]core.Currency]rate.CacheEntry
 }
 
 func newRate(settings *config.Rate, client *http.Client) *Rate {
 	return &Rate{
 		config: settings,
 		client: client,
-		cache:  make(map[[2]core.Currency]rate.RateCacheEntry),
+		cache:  make(map[[2]core.Currency]rate.CacheEntry),
 	}
 }
 
@@ -57,7 +57,7 @@ func (r *Rate) cachedValue(key [2]core.Currency) (float64, bool) {
 
 func (r *Rate) cacheValue(key [2]core.Currency, value float64) {
 	r.mu.Lock()
-	r.cache[key] = rate.RateCacheEntry{Value: value, Expires: time.Now().Add(r.config.TTL)}
+	r.cache[key] = rate.CacheEntry{Value: value, Expires: time.Now().Add(r.config.TTL)}
 	r.mu.Unlock()
 }
 

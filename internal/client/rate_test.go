@@ -13,7 +13,7 @@ import (
 
 	"github.com/harluo/di"
 
-	internalrate "github.com/harluo/yaothink/internal/client/internal/rate"
+	"github.com/harluo/yaothink/internal/client/internal/rate"
 	"github.com/harluo/yaothink/internal/core"
 )
 
@@ -55,22 +55,22 @@ func TestRateValue(t *testing.T) {
 	if writeErr := os.WriteFile("config/rate.jsonc", []byte(contents), 0o600); writeErr != nil {
 		t.Fatal(writeErr)
 	}
-	var rate *Rate
+	var exchangeRate *Rate
 	err := di.New().Instance().Get(func(injected *Rate) {
-		rate = injected
+		exchangeRate = injected
 	}).Build().Inject()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if rate.config.TTL != time.Hour || rate.cache == nil {
-		t.Fatalf("自定义缓存时长未生效：%s", rate.config.TTL)
+	if exchangeRate.config.TTL != time.Hour || exchangeRate.cache == nil {
+		t.Fatalf("自定义缓存时长未生效：%s", exchangeRate.config.TTL)
 	}
 
 	ctx := t.Context()
-	if _, err = rate.Value(ctx, "", core.CNY); err == nil || !strings.Contains(err.Error(), "无效的币种") {
+	if _, err = exchangeRate.Value(ctx, "", core.CNY); err == nil || !strings.Contains(err.Error(), "无效的币种") {
 		t.Fatalf("无效币种：%v", err)
 	}
-	if _, err = rate.Value(ctx, core.USD, core.CNY); err == nil ||
+	if _, err = exchangeRate.Value(ctx, core.USD, core.CNY); err == nil ||
 		!strings.Contains(err.Error(), "汇率服务返回非成功状态") {
 		t.Fatalf("服务错误：%v", err)
 	}
@@ -82,17 +82,17 @@ func TestRateValue(t *testing.T) {
 		{from: core.USD, to: core.CNY, value: 1.234569},
 		{from: core.CNY, to: core.USD, value: 1.234570},
 	} {
-		if value, valueErr := rate.Value(ctx, want.from, want.to); valueErr != nil || value != want.value {
+		if value, valueErr := exchangeRate.Value(ctx, want.from, want.to); valueErr != nil || value != want.value {
 			t.Fatalf("%s/%s：得到 %f, %v；期望 %f", want.from, want.to, value, valueErr, want.value)
 		}
 	}
 
 	key := [2]core.Currency{core.USD, core.CNY}
-	if remaining := time.Until(rate.cache[key].Expires); remaining <= 0 || remaining > time.Hour {
+	if remaining := time.Until(exchangeRate.cache[key].Expires); remaining <= 0 || remaining > time.Hour {
 		t.Fatalf("缓存时长错误：%s", remaining)
 	}
-	rate.cache[key] = internalrate.RateCacheEntry{Value: 1.234569, Expires: time.Now().Add(-time.Second)}
-	if value, valueErr := rate.Value(ctx, core.USD, core.CNY); valueErr != nil || value != 1.234571 {
+	exchangeRate.cache[key] = rate.CacheEntry{Value: 1.234569, Expires: time.Now().Add(-time.Second)}
+	if value, valueErr := exchangeRate.Value(ctx, core.USD, core.CNY); valueErr != nil || value != 1.234571 {
 		t.Fatalf("过期后应重新查询：得到 %f, %v", value, valueErr)
 	}
 }
