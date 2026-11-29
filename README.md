@@ -28,7 +28,7 @@
 通过 `yaothink.wallet` 配置钱包服务（见 [config/wallet.jsonc](config/wallet.jsonc)）。
 `hostname`、`port` 和 `prefix` 分别默认是 `wallet-server.service`、`80` 和 `/api/private`。
 注入 `*yaothink.Wallet` 后，调用 `wallet.Usage.Token(ctx, account, module, model, input, completion, read, creation)`。
-此方法通过 HTTP POST 上报，默认请求地址为 `http://wallet-server.service:80/api/private/token-call-logs`。
+此方法通过 HTTP POST 上报，默认请求地址为 `http://wallet-server.service:80/api/private/usages/tokens`。
 `subscriptionId` 固定发送 `"0"`，四项用量全为零时不发请求。
 
 客户端按 JSON 响应中的布尔值 `success` 和数值 `balanceStatus` 填充原计费结果。空响应或缺少 `success` 时，

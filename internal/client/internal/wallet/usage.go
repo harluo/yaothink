@@ -94,7 +94,7 @@ func (u *Usage) recordTokenCall(
 	endpoint := url.URL{
 		Scheme: "http",
 		Host:   net.JoinHostPort(u.config.Hostname, strconv.Itoa(u.config.Port)),
-		Path:   path.Join(u.config.Prefix, "token-call-logs"),
+		Path:   path.Join(u.config.Prefix, "usages/tokens"),
 	}
 	callRsp := new(internal.TokenCallRsp)
 	request := u.client.R().SetContext(requestCtx).SetHeader("Content-Type", "application/json").SetBody(req)

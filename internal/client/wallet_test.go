@@ -64,7 +64,7 @@ func (i walletTestID) Get() uint64 {
 func TestWalletUsageToken(t *testing.T) {
 	const (
 		prefix     = "/custom/wallet/"
-		endpoint   = "/custom/wallet/token-call-logs"
+		endpoint   = "/custom/wallet/usages/tokens"
 		requestID  = 18446744073709551615
 		account    = 9007199254740993
 		module     = 9223372036854775808
