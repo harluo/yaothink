@@ -105,9 +105,9 @@ func (u *Usage) recordTokenCall(
 	} else if body := bytes.TrimSpace(rsp.Body()); len(body) == 0 {
 		err = exception.New().Message("钱包服务未确认计费结果").Build()
 	} else if decodeErr := json.Unmarshal(body, callRsp); decodeErr != nil {
-		err = fmt.Errorf("%w：%w", exception.New().Message("钱包服务未确认计费结果").Build(), decodeErr)
+		err = exception.New().Message("钱包服务未确认计费结果").Field(field.New("body", string(rsp.Body()))).Build()
 	} else if callRsp.Success == nil {
-		err = exception.New().Message("钱包服务未确认计费结果").Build()
+		err = exception.New().Message("钱包服务未确认计费结果").Field(field.New("body", string(rsp.Body()))).Build()
 	} else {
 		result = callRsp
 	}
@@ -128,6 +128,7 @@ func (u *Usage) setResult(
 	result.Id = id
 	result.Success = *rsp.Success
 	result.Status = rsp.Status
+
 	return
 }
 
