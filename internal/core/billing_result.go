@@ -1,11 +1,11 @@
 package core
 
 import (
-	"gitea.com/wallety/protocol/core/api"
+	"github.com/harluo/yaothink/internal/kernel"
 )
 
 type BillingResult struct {
 	Id      uint64            `json:"id,omitempty"`
 	Success bool              `json:"success,omitempty"`
-	Status  api.BalanceStatus `json:"status,omitempty"`
+	Status  kernel.BalanceStatus `json:"status,omitempty"`
 }

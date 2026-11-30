@@ -15,13 +15,13 @@ import (
 	"testing"
 	"time"
 
-	"gitea.com/wallety/protocol/core/api"
 	"github.com/goexl/id"
 	"github.com/goexl/log"
 	"github.com/harluo/di"
 	"github.com/harluo/yaothink/internal/client/internal/wallet"
 	"github.com/harluo/yaothink/internal/config"
 	"github.com/harluo/yaothink/internal/core"
+	"github.com/harluo/yaothink/internal/kernel"
 )
 
 var errWalletTestID = errors.New("测试用的标识生成失败")
@@ -69,7 +69,7 @@ func TestWalletUsageToken(t *testing.T) {
 		account    = 9007199254740993
 		module     = 9223372036854775808
 		model      = "wallet-test-model"
-		successRsp = `{"success":true,"balanceStatus":3}`
+		successRsp = `{"success":true,"status":3}`
 	)
 	regular := [4]uint32{11, 0, 33, 0}
 	for _, test := range []struct {
@@ -84,13 +84,13 @@ func TestWalletUsageToken(t *testing.T) {
 		{
 			name: "计费成功", tokens: regular, statusCode: http.StatusOK, body: successRsp,
 			want: &core.BillingResult{
-				Id: requestID, Success: true, Status: api.BalanceStatus_BALANCE_STATUS_BALANCE_COVERED,
+				Id: requestID, Success: true, Status: kernel.BalanceStatusBalanceCovered,
 			},
 		},
 		{
 			name: "显式业务失败", tokens: [4]uint32{0, 22, 0, 44}, statusCode: http.StatusOK,
-			body: `{"success":false,"balanceStatus":2}`,
-			want: &core.BillingResult{Id: requestID, Status: api.BalanceStatus_BALANCE_STATUS_SUBSCRIPTION_EXCEED_ERROR},
+			body: `{"success":false,"status":2}`,
+			want: &core.BillingResult{Id: requestID, Status: kernel.BalanceStatusSubcriptionError},
 		},
 		{name: "用量全零", statusCode: http.StatusOK, body: successRsp},
 		{
@@ -104,7 +104,7 @@ func TestWalletUsageToken(t *testing.T) {
 		{name: "空成功响应", tokens: regular, statusCode: http.StatusOK, wantError: true},
 		{
 			name: "缺失成功字段", tokens: regular, statusCode: http.StatusOK,
-			body: `{"balanceStatus":2}`, wantError: true,
+			body: `{"status":2}`, wantError: true,
 		},
 		{name: "无效响应", tokens: regular, statusCode: http.StatusOK, body: `{"success":`, wantError: true},
 	} {

@@ -106,8 +106,6 @@ func (u *Usage) recordTokenCall(
 		err = exception.New().Message("钱包服务未确认计费结果").Build()
 	} else if decodeErr := json.Unmarshal(body, callRsp); decodeErr != nil {
 		err = exception.New().Message("钱包服务未确认计费结果").Field(field.New("body", string(body))).Build()
-	} else if callRsp.Success == nil {
-		err = exception.New().Message("钱包服务未确认计费结果").Field(field.New("body", string(body))).Build()
 	} else {
 		result = callRsp
 	}
@@ -118,7 +116,7 @@ func (u *Usage) recordTokenCall(
 func (u *Usage) setResult(
 	id uint64, rsp *internal.TokenCallRsp, fields gox.Fields[any],
 ) (result *core.BillingResult) {
-	if !*rsp.Success {
+	if !rsp.Success {
 		u.logger.Warn("计费失败", fields[0], fields[1:]...)
 	} else {
 		u.logger.Debug("计费成功", fields[0], fields[1:]...)
@@ -126,7 +124,7 @@ func (u *Usage) setResult(
 
 	result = new(core.BillingResult)
 	result.Id = id
-	result.Success = *rsp.Success
+	result.Success = rsp.Success
 	result.Status = rsp.Status
 
 	return
