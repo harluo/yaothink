@@ -31,5 +31,5 @@
 此方法通过 HTTP POST 上报，默认请求地址为 `http://wallet-server.service:80/api/private/usages/tokens`。
 `subscriptionId` 固定发送 `"0"`，四项用量全为零时不发请求。
 
-客户端按 JSON 响应中的布尔值 `success` 和数值 `balanceStatus` 填充原计费结果。空响应或缺少 `success` 时，
-即使 HTTP 状态为 `2xx`，也返回计费结果未确认的错误；不要把它视为未扣费并直接重试。
+客户端按 JSON 响应中的布尔值 `success` 和数值 `status` 填充计费结果。缺少 `success` 时按 `false` 处理。
+即使 HTTP 状态为 `2xx`，空响应或无法解析的响应也会返回计费结果未确认的错误。重试前应先核实扣费状态。

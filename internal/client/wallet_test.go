@@ -103,8 +103,9 @@ func TestWalletUsageToken(t *testing.T) {
 		},
 		{name: "空成功响应", tokens: regular, statusCode: http.StatusOK, wantError: true},
 		{
-			name: "缺失成功字段", tokens: regular, statusCode: http.StatusOK,
-			body: `{"status":2}`, wantError: true,
+			name: "缺失成功字段按业务失败处理", tokens: regular, statusCode: http.StatusOK,
+			body: `{"status":2}`,
+			want: &core.BillingResult{Id: requestID, Status: kernel.BalanceStatusSubcriptionError},
 		},
 		{name: "无效响应", tokens: regular, statusCode: http.StatusOK, body: `{"success":`, wantError: true},
 	} {
